@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regalo Navideño Digital · Gift Card</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Aesthetic Navideñas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #07130d;
+            --bg-mid: #0d2219;
+            --bg-glow: rgba(212, 175, 55, 0.16);
+            --text-main: #fdfbf7;
+            --accent-gold: #d4af37;
+            --accent-light: #f3e5ab;
+            --box-main: #123326;
+            --box-light: #1e4e3a;
+            --box-dark: #0a1f17;
+            --ribbon-main: #d4af37;
+            --ribbon-light: #f6e7b8;
+            --ribbon-dark: #9e7b23;
+            --card-bg: linear-gradient(145deg, #102b20 0%, #0a1c14 55%, #06120c 100%);
+            --card-border: rgba(212, 175, 55, 0.55);
+            --card-text: #fdfbf7;
+            --card-shadow: rgba(212, 175, 55, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 50% 25%, var(--bg-mid) 0%, var(--bg-base) 75%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background 0.6s ease, color 0.6s ease;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Escenario principal */
+        .gift-stage {
+            position: relative;
+            width: 100%;
+            max-width: 460px;
+            min-height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Contenedor de la Caja de Regalo */
+        .gift-box-container {
+            position: relative;
+            width: 210px;
+            height: 190px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+            z-index: 10;
+        }
+
+        .gift-box-container.closed {
+            animation: gentleFloat 4.2s ease-in-out infinite;
+        }
+
+        .gift-box-container.closed:hover {
+            animation: none;
+            transform: scale(1.05) translateY(-6px);
+        }
+
+        /* Vibración sutil cuando el regalo aún está bloqueado */
+        .gift-box-container.shake-locked {
+            animation: lockShake 0.55s cubic-bezier(.36,.07,.19,.97) both !important;
+        }
+
+        @keyframes lockShake {
+            10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-1deg); }
+            20%, 80% { transform: translate3d(4px, 0, 0) rotate(2deg); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0) rotate(-2deg); }
+            40%, 60% { transform: translate3d(6px, 0, 0) rotate(1.5deg); }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-6px) rotate(-1.2deg); }
+            50% { transform: translateY(-2px) rotate(1.2deg); }
+            75% { transform: translateY(-5px) rotate(-0.6deg); }
+        }
+
+        @keyframes tagSway {
+            0%, 100% { transform: rotate(12deg); }
+            50% { transform: rotate(18deg); }
+        }
+
+        /* Resplandor mágico detrás de la caja */
+        .box-glow {
+            position: absolute;
+            inset: -38px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--bg-glow) 0%, transparent 70%);
+            filter: blur(18px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Cuerpo de la caja */
+        .box-body {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 190px;
+            height: 138px;
+            border-radius: 8px 8px 14px 14px;
+            background: linear-gradient(145deg, var(--box-light) 0%, var(--box-main) 50%, var(--box-dark) 100%);
+            box-shadow:
+                inset 0 2px 10px rgba(255, 255, 255, 0.14),
+                inset 0 -10px 24px rgba(0, 0, 0, 0.35),
+                0 22px 45px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            transition: transform 0.65s ease, opacity 0.6s ease;
+        }
+
+        /* Listón vertical del cuerpo */
+        .box-ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 30px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 45%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+            box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Listón horizontal del cuerpo */
+        .box-ribbon-h {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 26px;
+            transform: translateY(-50%);
+            background: linear-gradient(180deg, var(--ribbon-dark) 0%, var(--ribbon-light) 42%, var(--ribbon-main) 68%, var(--ribbon-dark) 100%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+        }
+
+        /* Tapa de la caja */
+        .box-lid {
+            position: absolute;
+            top: 26px;
+            left: 0;
+            width: 210px;
+            height: 44px;
+            border-radius: 9px;
+            background: linear-gradient(160deg, var(--box-light) 0%, var(--box-main) 60%, var(--box-dark) 100%);
+            box-shadow:
+                0 10px 22px rgba(0, 0, 0, 0.45),
+                inset 0 2px 6px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            z-index: 5;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+        }
+
+        .lid-ribbon-v {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 32px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-light) 45%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+        }
+
+        /* Moño superior */
+        .box-bow {
+            position: absolute;
+            top: -34px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 42px;
+            z-index: 6;
+        }
+
+        .bow-loop {
+            position: absolute;
+            top: 4px;
+            width: 52px;
+            height: 36px;
+            border-radius: 50% 50% 10% 50%;
+            border: 9px solid var(--ribbon-main);
+            background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 2px 4px var(--ribbon-light);
+        }
+
+        .bow-loop.left {
+            left: 4px;
+            transform: rotate(-18deg);
+        }
+
+        .bow-loop.right {
+            right: 4px;
+            border-radius: 50% 50% 50% 10%;
+            transform: rotate(18deg);
+        }
+
+        .bow-knot {
+            position: absolute;
+            bottom: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 22px;
+            border-radius: 8px;
+            background: linear-gradient(145deg, var(--ribbon-light) 0%, var(--ribbon-main) 55%, var(--ribbon-dark) 100%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Pequeño Tag colgante "Un regalo especial" */
+        .gift-tag {
+            position: absolute;
+            top: 46%;
+            right: -36px;
+            transform: rotate(12deg);
+            transform-origin: top center;
+            background: #fdfbf7;
+            color: #2b2620;
+            padding: 8px 12px 10px;
+            border-radius: 4px;
+            border: 1px solid #d4af37;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.42);
+            z-index: 12;
+            text-align: center;
+            min-width: 96px;
+            animation: tagSway 3.5s ease-in-out infinite;
+            transition: opacity 0.4s ease, transform 0.5s ease;
+        }
+
+        .gift-tag::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            width: 1px;
+            height: 14px;
+            background: #d4af37;
+            transform: translateX(-50%);
+        }
+
+        /* Sombra inferior */
+        .gift-shadow {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 170px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.48);
+            filter: blur(8px);
+            z-index: -1;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Estado abierto de la caja */
+        .gift-box-container.opened {
+            pointer-events: none;
+        }
+
+        .gift-box-container.opened .box-lid {
+            transform: translateY(-135px) rotate(-22deg) scale(0.85);
+            opacity: 0;
+        }
+
+        .gift-box-container.opened .box-body {
+            transform: translateY(70px) scale(0.82);
+            opacity: 0;
+        }
+
+        .gift-box-container.opened .gift-tag,
+        .gift-box-container.opened .gift-shadow {
+            opacity: 0;
+            transform: scale(0.7);
+        }
+
+        /* Contenedor de la Gift Card revelada */
+        .gift-card-wrapper {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.65) translateY(36px);
+            pointer-events: none;
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+            z-index: 20;
+        }
+
+        .gift-card-wrapper.revealed {
+            position: relative;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .gift-card-surface {
+            background: var(--card-bg);
+            color: var(--card-text);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 40px var(--card-shadow);
+        }
+
+        .card-inner-frame {
+            border: 1px solid var(--card-border);
+            position: relative;
+        }
+
+        /* Scroll personalizado del panel lateral */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col items-center justify-center px-4 py-10">
+
+    <!-- Ramitas de pino doradas minimalistas en las esquinas -->
+    <svg class="fixed top-0 left-0 w-36 sm:w-48 opacity-25 pointer-events-none z-0" style="color: var(--accent-gold, #d4af37);" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M-5,20 C40,25 80,55 120,105"/>
+        <path d="M25,28 L12,48 M42,36 L26,62 M60,48 L42,76 M78,63 L58,92 M96,80 L76,108"/>
+        <path d="M28,28 L52,18 M46,38 L72,26 M64,52 L92,40 M82,66 L112,56"/>
+    </svg>
+    <svg class="fixed top-0 right-0 w-36 sm:w-48 opacity-25 pointer-events-none z-0 -scale-x-100" style="color: var(--accent-gold, #d4af37);" viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M-5,20 C40,25 80,55 120,105"/>
+        <path d="M25,28 L12,48 M42,36 L26,62 M60,48 L42,76 M78,63 L58,92 M96,80 L76,108"/>
+        <path d="M28,28 L52,18 M46,38 L72,26 M64,52 L92,40 M82,66 L112,56"/>
+    </svg>
+
+    <!-- Contenido Principal Centrado -->
+    <main class="relative z-10 w-full max-w-lg flex flex-col items-center justify-center my-auto">
+
+        <!-- Encabezado Editorial Navideño -->
+        <header id="gift-header" class="text-center mb-5 sm:mb-7 transition-all duration-700">
+            <p class="font-script text-3xl sm:text-4xl tracking-wide mb-0.5 drop-shadow" style="color: var(--accent-light, #f3e5ab);">
+                Feliz Navidad
+            </p>
+            <h1 class="font-serif-editorial text-3xl sm:text-5xl font-semibold tracking-tight leading-tight drop-shadow-md" style="color: var(--text-main, #fdfbf7);">
+                Un regalo especial te espera
+            </h1>
+            <div class="flex items-center justify-center gap-3 mt-2.5">
+                <span class="h-[1px] w-10 opacity-40" style="background: var(--accent-gold, #d4af37);"></span>
+                <span class="text-[11px] uppercase tracking-[0.22em] opacity-80 font-light">Edición de Navidad</span>
+                <span class="h-[1px] w-10 opacity-40" style="background: var(--accent-gold, #d4af37);"></span>
+            </div>
+        </header>
+
+        <!-- Escenario de la Caja y la Gift Card -->
+        <div class="gift-stage">
+            
+            <!-- Caja de Regalo Navideña -->
+            <div id="gift-box" class="gift-box-container closed" role="button" tabindex="0" aria-label="Tocar caja de regalo navideña">
+                <div class="box-glow"></div>
+                
+                <!-- Tapa y moño voluptuoso -->
+                <div class="box-lid">
+                    <div class="box-bow">
+                        <div class="bow-loop left"></div>
+                        <div class="bow-loop right"></div>
+                        <div class="bow-knot"></div>
+                    </div>
+                    <div class="lid-ribbon-v"></div>
+                </div>
+
+                <!-- Tag colgante aesthetic (sin De ni Para) -->
+                <div class="gift-tag">
+                    <span class="font-script text-base leading-tight block text-amber-800">Un regalo</span>
+                    <span class="text-[8px] uppercase tracking-[0.18em] text-neutral-600 font-semibold block mt-0.5">especial</span>
+                </div>
+
+                <!-- Cuerpo de la caja -->
+                <div class="box-body">
+                    <div class="box-ribbon-h"></div>
+                    <div class="box-ribbon-v"></div>
+                </div>
+
+                <div class="gift-shadow"></div>
+            </div>
+
+            <!-- Tarjeta Gift Card Digital Revelada (SIN De, SIN Para, SIN códigos) -->
+            <div id="gift-card-wrapper" class="gift-card-wrapper px-2 sm:px-0">
+                <div class="gift-card-surface rounded-2xl p-2.5 sm:p-3 w-full text-center">
+                    <div class="card-inner-frame rounded-xl px-5 py-6 sm:px-7 sm:py-7">
+                        
+                        <!-- Badge superior -->
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border mb-3" style="border-color: var(--card-border, rgba(212,175,55,0.4)); background: rgba(0,0,0,0.16);">
+                            <svg class="w-3 h-3" style="color: var(--accent-gold, #d4af37);" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+                            </svg>
+                            <span id="card-badge" class="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] font-medium opacity-90">
+                                Experiencia de Cuidado Capilar
+                            </span>
+                        </div>
+
+                        <!-- Titular principal -->
+                        <h2 id="card-headline" class="font-script text-3xl sm:text-4xl leading-snug mb-4 drop-shadow" style="color: var(--accent-light, #f3e5ab);">
+                            Feliz Navidad de tu hermana preciosa que te ama mucho
+                        </h2>
+
+                        <!-- Separador ornamental -->
+                        <div class="flex items-center justify-center gap-3 mb-4">
+                            <span class="h-[1px] w-10 opacity-40" style="background: var(--accent-gold, #d4af37);"></span>
+                            <span class="text-xs opacity-80" style="color: var(--accent-gold, #d4af37);">✦</span>
+                            <span class="h-[1px] w-10 opacity-40" style="background: var(--accent-gold, #d4af37);"></span>
+                        </div>
+
+                        <!-- Descripción cálida y profesional del tratamiento -->
+                        <div class="mb-5 px-1">
+                            <p id="card-description" class="font-serif-editorial text-base sm:text-[17px] leading-relaxed opacity-95">
+                                Este regalo es válido por 4 sesiones de tratamiento capilar avanzado enriquecido con Hair Growing Peptides, especialmente formulado para ayudar a prevenir la caída, fortalecer la fibra capilar y estimular un crecimiento saludable y continuo.
+                            </p>
+                        </div>
+
+                        <!-- Sección de Valor Editorial -->
+                        <div class="rounded-xl py-4 px-4 border" style="background: rgba(0,0,0,0.22); border-color: var(--card-border, rgba(212,175,55,0.38));">
+                            <span class="block text-[9px] sm:text-[10px] uppercase tracking-[0.24em] opacity-70 mb-1">
+                                Valor del Regalo
+                            </span>
+                            <p id="card-value-breakdown" class="font-serif-editorial text-sm sm:text-base opacity-90 mb-0.5">
+                                4 sesiones de $120 c/u
+                            </p>
+                            <p id="card-value-total" class="font-serif-editorial text-3xl sm:text-4xl font-semibold tracking-tight leading-none mt-1" style="color: var(--accent-light, #f3e5ab);">
+                                $480 en total
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón discreto para volver a guardar en la caja -->
+                <div class="mt-4 text-center">
+                    <button id="btn-reset-box" type="button" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest opacity-70 hover:opacity-100 bg-black/25 hover:bg-black/40 border border-white/15 px-4 py-2 rounded-full transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Volver a guardar en la caja
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instrucción inferior elegante -->
+        <p id="tap-instruction" class="mt-4 text-xs sm:text-sm uppercase tracking-[0.22em] opacity-75 animate-pulse font-light transition-opacity duration-500 text-center">
+            ✦ Toca la caja para descubrir tu regalo ✦
+        </p>
+
+    </main>
+
+    <!-- Overlay Glassmorphic del Reloj de Cuenta Regresiva (Modo Bloqueado) -->
+    <div id="lock-overlay" class="fixed inset-0 z-40 hidden items-center justify-center p-4">
+        <div id="lock-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity"></div>
+        <div class="relative z-10 w-full max-w-sm rounded-3xl p-6 sm:p-8 text-center shadow-2xl border" style="background: rgba(12, 20, 16, 0.72); border-color: var(--card-border, rgba(212,175,55,0.45)); backdrop-filter: blur(18px);">
+            
+            <!-- Icono delicado de reloj/candado dorado -->
+            <div class="w-14 h-14 mx-auto mb-4 rounded-full border flex items-center justify-center shadow-inner" style="border-color: var(--card-border, rgba(212,175,55,0.45)); background: rgba(212,175,55,0.08); color: var(--accent-light, #f3e5ab);">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+                </svg>
+            </div>
+
+            <h3 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-white leading-tight mb-1.5">
+                Este regalo aún está guardado para ti
+            </h3>
+            <p class="text-xs uppercase tracking-[0.2em] opacity-75 mb-5" style="color: var(--accent-light, #f3e5ab);">
+                Podrás abrirlo en:
+            </p>
+
+            <!-- Reloj en vivo -->
+            <div class="flex items-center justify-center gap-2 sm:gap-3 mb-5">
+                <div class="flex-1 rounded-2xl py-3 px-2 border bg-black/30" style="border-color: var(--card-border, rgba(212,175,55,0.28));">
+                    <span id="cd-hours" class="block font-serif-editorial text-3xl sm:text-4xl font-semibold leading-none" style="color: var(--accent-light, #f3e5ab);">00</span>
+                    <span id="cd-hours-label" class="block text-[9px] uppercase tracking-[0.18em] opacity-70 mt-1.5">horas</span>
+                </div>
+                <span class="font-serif-editorial text-2xl opacity-50">:</span>
+                <div class="flex-1 rounded-2xl py-3 px-2 border bg-black/30" style="border-color: var(--card-border, rgba(212,175,55,0.28));">
+                    <span id="cd-minutes" class="block font-serif-editorial text-3xl sm:text-4xl font-semibold leading-none" style="color: var(--accent-light, #f3e5ab);">00</span>
+                    <span id="cd-minutes-label" class="block text-[9px] uppercase tracking-[0.18em] opacity-70 mt-1.5">minutos</span>
+                </div>
+                <span class="font-serif-editorial text-2xl opacity-50">:</span>
+                <div class="flex-1 rounded-2xl py-3 px-2 border bg-black/30" style="border-color: var(--card-border, rgba(212,175,55,0.28));">
+                    <span id="cd-seconds" class="block font-serif-editorial text-3xl sm:text-4xl font-semibold leading-none" style="color: var(--accent-light, #f3e5ab);">00</span>
+                    <span id="cd-seconds-label" class="block text-[9px] uppercase tracking-[0.18em] opacity-70 mt-1.5">segundos</span>
+                </div>
+            </div>
+
+            <p id="lock-date-note" class="text-xs opacity-70 font-light mb-5">
+                Disponible a partir de la medianoche · 25 de diciembre
+            </p>
+
+            <button id="btn-close-lock" type="button" class="w-full py-2.5 px-5 rounded-full text-xs uppercase tracking-[0.2em] font-semibold transition-all active:scale-95 cursor-pointer" style="background: var(--accent-gold, #d4af37); color: #141210;">
+                Volver al regalo
+            </button>
+        </div>
+    </div>
+
+    <!-- Botón discreto para Creador (se oculta completamente en links compartidos #gift=...) -->
+    <button id="btn-open-creator" type="button" class="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-black/40 hover:bg-black/75 text-white/75 hover:text-white border border-white/15 backdrop-blur-md px-3.5 py-2 rounded-full text-xs font-medium shadow-lg transition-all hover:scale-105 cursor-pointer" title="Crear o configurar gift cards">
+        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span id="creator-btn-label">Crear / Configurar</span>
+    </button>
+
+    <!-- Modal / Panel Lateral del Creador -->
+    <div id="creator-modal" class="fixed inset-0 z-50 hidden">
+        <div id="creator-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity"></div>
+        
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#0c100e] border-l border-amber-200/15 shadow-2xl flex flex-col text-white">
+            
+            <!-- Cabecera del panel -->
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/30">
+                <div>
+                    <h3 class="font-serif-editorial text-2xl font-semibold text-amber-100 leading-none">Crear / Configurar</h3>
+                    <p class="text-[11px] text-white/50 mt-1">Configura fecha, mensaje y crea enlaces únicos</p>
+                </div>
+                <button id="btn-close-creator" type="button" class="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Pestañas -->
+            <div class="flex border-b border-white/10 bg-black/20 px-6 pt-3 gap-6">
+                <button id="tab-new" type="button" class="pb-3 text-xs uppercase tracking-wider font-semibold border-b-2 border-amber-300 text-amber-200 transition-colors cursor-pointer">
+                    Configurar Regalo
+                </button>
+                <button id="tab-list" type="button" class="pb-3 text-xs uppercase tracking-wider font-medium border-b-2 border-transparent text-white/55 hover:text-white transition-colors flex items-center gap-2 cursor-pointer">
+                    <span>Guardados</span>
+                    <span id="saved-count-badge" class="bg-white/15 text-white text-[10px] px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+
+            <!-- Contenido de las pestañas -->
+            <div class="flex-1 overflow-y-auto custom-scroll p-6">
+                
+                <!-- Pestaña 1: Formulario -->
+                <form id="gift-form" class="space-y-4">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <!-- Controles rápidos de vista previa para el creador -->
+                    <div class="p-3 rounded-xl bg-amber-300/10 border border-amber-300/25 space-y-2">
+                        <p class="text-[10px] uppercase tracking-wider text-amber-200 font-semibold">Vista previa rápida (solo creador)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="btn-test-locked" class="bg-black/40 hover:bg-black/60 text-white text-[11px] font-medium py-2 px-2.5 rounded-lg border border-white/15 transition-colors cursor-pointer">
+                                🕰️ Ver modo bloqueado (reloj)
+                            </button>
+                            <button type="button" id="btn-test-unlocked" class="bg-amber-300/20 hover:bg-amber-300/30 text-amber-100 text-[11px] font-medium py-2 px-2.5 rounded-lg border border-amber-300/30 transition-colors cursor-pointer">
+                                ✨ Simular medianoche (abrir caja)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Fecha y hora de apertura *</label>
+                        <input type="datetime-local" id="input-unlock" required class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Título / Etiqueta superior *</label>
+                        <input type="text" id="input-badge" required placeholder="Experiencia de Cuidado Capilar" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-amber-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Mensaje principal *</label>
+                        <textarea id="input-headline" rows="2" required class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-amber-300 resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Descripción del regalo *</label>
+                        <textarea id="input-description" rows="4" required class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-amber-300 resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Sesiones</label>
+                            <input type="number" id="input-sessions" min="1" required value="4" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Precio c/u ($)</label>
+                            <input type="number" id="input-price" min="0" step="1" required value="120" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-1">Total</label>
+                            <div id="computed-total-preview" class="w-full bg-black/40 border border-amber-300/30 rounded-xl px-3 py-2 text-sm font-semibold text-amber-200 text-center">
+                                $480
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selector de 5 temas navideños aesthetic -->
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-wider text-white/65 mb-2">Tema navideño</label>
+                        <div id="theme-selector" class="grid grid-cols-5 gap-2"></div>
+                        <p id="selected-theme-name" class="text-[11px] text-amber-200 mt-1.5 font-medium">Noche de Pino</p>
+                    </div>
+
+                    <div class="pt-2 flex flex-col gap-2.5">
+                        <button type="submit" id="btn-save-link" class="w-full bg-gradient-to-r from-amber-300 to-amber-500 hover:from-amber-200 hover:to-amber-400 text-neutral-950 font-bold py-2.5 px-4 rounded-xl shadow-lg transition-all active:scale-[0.98] cursor-pointer text-xs uppercase tracking-wider">
+                            Guardar y Generar Link
+                        </button>
+                        <button type="button" id="btn-reset-defaults" class="w-full bg-white/5 hover:bg-white/10 text-white/60 hover:text-white font-medium py-2 px-3 rounded-xl border border-white/10 transition-colors cursor-pointer text-xs">
+                            Restaurar valores navideños
+                        </button>
+                    </div>
+
+                    <!-- Enlace generado -->
+                    <div id="generated-link-box" class="hidden mt-4 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 space-y-2">
+                        <p class="text-xs font-semibold text-emerald-300">✦ ¡Enlace único listo para compartir!</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="generated-link-input" readonly class="flex-1 bg-black/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs text-white/90 font-mono focus:outline-none">
+                            <button type="button" id="btn-copy-generated" class="bg-emerald-400 hover:bg-emerald-300 text-neutral-950 font-bold text-xs px-3 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0">
+                                Copiar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Pestaña 2: Lista de Gift Cards Guardadas -->
+                <div id="list-container" class="hidden space-y-3">
+                    <div id="saved-cards-list" class="space-y-3"></div>
+                    <div id="empty-list-msg" class="text-center py-10 text-white/40 text-sm">
+                        <p class="text-3xl mb-2">🎄</p>
+                        <p>Aún no has guardado otros regalos.</p>
+                        <p class="text-xs mt-1">Configura y guarda tus 4 o 5+ links en "Configurar Regalo".</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. LOS 5 TEMAS NAVIDEÑOS AESTHETIC
+        // ============================================================
+        const THEMES = {
+            pino: {
+                id: 'pino',
+                name: 'Noche de Pino',
+                swatch: 'linear-gradient(135deg, #0d2219 0%, #1b4a37 55%, #d4af37 100%)',
+                bgBase: '#07130d',
+                bgMid: '#0d2219',
+                bgGlow: 'rgba(212, 175, 55, 0.16)',
+                textMain: '#fdfbf7',
+                accentGold: '#d4af37',
+                accentLight: '#f3e5ab',
+                boxMain: '#123326',
+                boxLight: '#1e4e3a',
+                boxDark: '#0a1f17',
+                ribbonMain: '#d4af37',
+                ribbonLight: '#f6e7b8',
+                ribbonDark: '#9e7b23',
+                cardBg: 'linear-gradient(145deg, #102b20 0%, #0a1c14 55%, #06120c 100%)',
+                cardBorder: 'rgba(212, 175, 55, 0.55)',
+                cardText: '#fdfbf7',
+                cardShadow: 'rgba(212, 175, 55, 0.22)',
+                snowColor: 'rgba(255, 250, 235, 0.75)',
+                confetti: ['#d4af37', '#f6e7b8', '#ffffff', '#2d6a4f', '#e9c46a']
+            },
+            burdeos: {
+                id: 'burdeos',
+                name: 'Terciopelo Burdeos',
+                swatch: 'linear-gradient(135deg, #4a0d17 0%, #7f1d2d 55%, #e6c687 100%)',
+                bgBase: '#1a0508',
+                bgMid: '#360a12',
+                bgGlow: 'rgba(230, 198, 135, 0.18)',
+                textMain: '#fdf9f3',
+                accentGold: '#e0bd75',
+                accentLight: '#f5e4be',
+                boxMain: '#6e1625',
+                boxLight: '#8f2234',
+                boxDark: '#3f0b14',
+                ribbonMain: '#e0bd75',
+                ribbonLight: '#faecd0',
+                ribbonDark: '#a8843f',
+                cardBg: 'linear-gradient(145deg, #4d0e1a 0%, #2b070e 58%, #160307 100%)',
+                cardBorder: 'rgba(224, 189, 117, 0.55)',
+                cardText: '#fdf9f3',
+                cardShadow: 'rgba(224, 189, 117, 0.22)',
+                snowColor: 'rgba(255, 244, 230, 0.75)',
+                confetti: ['#e0bd75', '#faecd0', '#ffffff', '#9e2a2b', '#d4af37']
+            },
+            champan: {
+                id: 'champan',
+                name: 'Invierno Champán',
+                swatch: 'linear-gradient(135deg, #f3ede2 0%, #dfd3be 55%, #8a9a86 100%)',
+                bgBase: '#ebe3d5',
+                bgMid: '#f4efe6',
+                bgGlow: 'rgba(184, 146, 82, 0.18)',
+                textMain: '#2b2620',
+                accentGold: '#b38b47',
+                accentLight: '#8a682d',
+                boxMain: '#dfd3be',
+                boxLight: '#ece3d3',
+                boxDark: '#c4b49a',
+                ribbonMain: '#b89252',
+                ribbonLight: '#e3c998',
+                ribbonDark: '#87662e',
+                cardBg: 'linear-gradient(145deg, #faf6ee 0%, #efe7d8 60%, #e5dac7 100%)',
+                cardBorder: 'rgba(179, 139, 71, 0.5)',
+                cardText: '#2b2620',
+                cardShadow: 'rgba(179, 139, 71, 0.22)',
+                snowColor: 'rgba(255, 255, 255, 0.85)',
+                confetti: ['#b89252', '#e3c998', '#8a9a86', '#ffffff', '#d4af37']
+            },
+            imperial: {
+                id: 'imperial',
+                name: 'Nochebuena Imperial',
+                swatch: 'linear-gradient(135deg, #5e0b15 0%, #9b1c2c 55%, #e6c675 100%)',
+                bgBase: '#240408',
+                bgMid: '#470811',
+                bgGlow: 'rgba(230, 198, 117, 0.2)',
+                textMain: '#fcfbf9',
+                accentGold: '#e6c675',
+                accentLight: '#faecc2',
+                boxMain: '#8c1423',
+                boxLight: '#b31d30',
+                boxDark: '#520a13',
+                ribbonMain: '#e6c675',
+                ribbonLight: '#fff3cf',
+                ribbonDark: '#a6822d',
+                cardBg: 'linear-gradient(145deg, #690e1a 0%, #3d070e 60%, #210307 100%)',
+                cardBorder: 'rgba(230, 198, 117, 0.55)',
+                cardText: '#fcfbf9',
+                cardShadow: 'rgba(230, 198, 117, 0.24)',
+                snowColor: 'rgba(255, 252, 245, 0.82)',
+                confetti: ['#e6c675', '#fff3cf', '#ffffff', '#b31d30', '#d4af37']
+            },
+            cacao: {
+                id: 'cacao',
+                name: 'Cacao y Canela',
+                swatch: 'linear-gradient(135deg, #2d1b14 0%, #523225 55%, #d48c5c 100%)',
+                bgBase: '#160d09',
+                bgMid: '#2a1811',
+                bgGlow: 'rgba(212, 140, 92, 0.18)',
+                textMain: '#faf2eb',
+                accentGold: '#d99564',
+                accentLight: '#f5cfa8',
+                boxMain: '#472a1e',
+                boxLight: '#633c2c',
+                boxDark: '#2b1912',
+                ribbonMain: '#d48c5c',
+                ribbonLight: '#f2c39e',
+                ribbonDark: '#995b33',
+                cardBg: 'linear-gradient(145deg, #3b2218 0%, #24140e 60%, #140b07 100%)',
+                cardBorder: 'rgba(217, 149, 100, 0.5)',
+                cardText: '#faf2eb',
+                cardShadow: 'rgba(217, 149, 100, 0.22)',
+                snowColor: 'rgba(255, 242, 229, 0.72)',
+                confetti: ['#d48c5c', '#f2c39e', '#ffffff', '#8c5332', '#e9c46a']
+            }
+        };
+
+        const DEFAULT_GIFT = {
+            id: 'default_navidad',
+            badge: 'Experiencia de Cuidado Capilar',
+            headline: 'Feliz Navidad de tu hermana preciosa que te ama mucho',
+            description: 'Este regalo es válido por 4 sesiones de tratamiento capilar avanzado enriquecido con Hair Growing Peptides, especialmente formulado para ayudar a prevenir la caída, fortalecer la fibra capilar y estimular un crecimiento saludable y continuo.',
+            sessions: 4,
+            pricePerSession: 120,
+            unlockAt: '2026-12-25T00:00',
+            theme: 'pino'
+        };
+
+        const STORAGE_KEY = 'navidad_gift_cards_v3';
+        let currentGift = { ...DEFAULT_GIFT };
+        let selectedTheme = 'pino';
+        let isBoxOpened = false;
+        let forceUnlockedPreview = false;
+        let countdownInterval = null;
+
+        // ============================================================
+        // 2. UTILIDADES (Base64 URL-safe, LocalStorage, Toast, Clipboard)
+        // ============================================================
+        function encodeGiftData(obj) {
+            const json = JSON.stringify(obj);
+            const bytes = new TextEncoder().encode(json);
+            let binary = '';
+            bytes.forEach(b => binary += String.fromCharCode(b));
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeGiftData(str) {
+            try {
+                let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return JSON.parse(new TextDecoder().decode(bytes));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function getSavedGifts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveGiftsList(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                document.getElementById('saved-count-badge').textContent = list.length;
+            } catch (e) {}
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function copyToClipboard(text, onSuccess) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                if (onSuccess) onSuccess();
+            } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg, icon = '✦') {
+            let toast = document.getElementById('app-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'app-toast';
+                toast.className = 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] bg-black/85 border border-amber-300/40 text-amber-100 text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 transition-all duration-300 pointer-events-none opacity-0 -translate-y-2 backdrop-blur-md';
+                document.body.appendChild(toast);
+            }
+            toast.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        // ============================================================
+        // 3. APLICAR TEMA NAVIDEÑO
+        // ============================================================
+        function applyTheme(themeId) {
+            const t = THEMES[themeId] || THEMES.pino;
+            const root = document.documentElement.style;
+            root.setProperty('--bg-base', t.bgBase);
+            root.setProperty('--bg-mid', t.bgMid);
+            root.setProperty('--bg-glow', t.bgGlow);
+            root.setProperty('--text-main', t.textMain);
+            root.setProperty('--accent-gold', t.accentGold);
+            root.setProperty('--accent-light', t.accentLight);
+            root.setProperty('--box-main', t.boxMain);
+            root.setProperty('--box-light', t.boxLight);
+            root.setProperty('--box-dark', t.boxDark);
+            root.setProperty('--ribbon-main', t.ribbonMain);
+            root.setProperty('--ribbon-light', t.ribbonLight);
+            root.setProperty('--ribbon-dark', t.ribbonDark);
+            root.setProperty('--card-bg', t.cardBg);
+            root.setProperty('--card-border', t.cardBorder);
+            root.setProperty('--card-text', t.cardText);
+            root.setProperty('--card-shadow', t.cardShadow);
+            document.body.style.background = `radial-gradient(circle at 50% 25%, ${t.bgMid} 0%, ${t.bgBase} 75%)`;
+            document.body.style.color = t.textMain;
+        }
+
+        // ============================================================
+        // 4. NIEVE SUAVE Y CONFETI DORADO EN CANVAS
+        // ============================================================
+        let snowCanvas, snowCtx, snowflakes = [];
+        let confettiCanvas, confettiCtx, confettiParticles = [], confettiAnimating = false;
+
+        function initSnow() {
+            snowCanvas = document.getElementById('snow-canvas');
+            if (!snowCanvas) {
+                snowCanvas = document.createElement('canvas');
+                snowCanvas.id = 'snow-canvas';
+                snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+                document.body.prepend(snowCanvas);
+            }
+            snowCtx = snowCanvas.getContext('2d');
+            const resize = () => {
+                snowCanvas.width = window.innerWidth;
+                snowCanvas.height = window.innerHeight;
+            };
+            resize();
+            window.addEventListener('resize', resize);
+
+            snowflakes = Array.from({ length: 55 }, () => ({
+                x: Math.random() * snowCanvas.width,
+                y: Math.random() * snowCanvas.height,
+                r: Math.random() * 2.2 + 0.8,
+                d: Math.random() * 0.65 + 0.25,
+                w: Math.random() * Math.PI * 2
+            }));
+        }
+
+        function animateSnow() {
+            if (!snowCtx || !snowCanvas) return;
+            const t = THEMES[currentGift.theme || 'pino'] || THEMES.pino;
+            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowCtx.fillStyle = t.snowColor || 'rgba(255,250,235,0.75)';
+            snowCtx.beginPath();
+            for (const f of snowflakes) {
+                f.y += f.d;
+                f.w += 0.012;
+                f.x += Math.sin(f.w) * 0.45;
+                if (f.y > snowCanvas.height + 6) {
+                    f.y = -6;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                snowCtx.moveTo(f.x, f.y);
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            }
+            snowCtx.fill();
+            requestAnimationFrame(animateSnow);
+        }
+
+        function fireConfetti() {
+            confettiCanvas = document.getElementById('confetti-canvas');
+            if (!confettiCanvas) {
+                confettiCanvas = document.createElement('canvas');
+                confettiCanvas.id = 'confetti-canvas';
+                confettiCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45;';
+                document.body.appendChild(confettiCanvas);
+            }
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+            confettiCtx = confettiCanvas.getContext('2d');
+
+            const t = THEMES[currentGift.theme || 'pino'] || THEMES.pino;
+            const cx = confettiCanvas.width / 2;
+            const cy = confettiCanvas.height / 2;
+            confettiParticles = Array.from({ length: 110 }, () => {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 11 + 4;
+                return {
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    size: Math.random() * 7 + 4,
+                    color: t.confetti[Math.floor(Math.random() * t.confetti.length)],
+                    rot: Math.random() * 360,
+                    vrot: Math.random() * 10 - 5,
+                    alpha: 1
+                };
+            });
+
+            if (!confettiAnimating) {
+                confettiAnimating = true;
+                const step = () => {
+                    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    let alive = false;
+                    for (const p of confettiParticles) {
+                        if (p.alpha <= 0.02) continue;
+                        alive = true;
+                        p.vy += 0.22;
+                        p.vx *= 0.99;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.rot += p.vrot;
+                        p.alpha -= 0.012;
+                        confettiCtx.save();
+                        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+                        confettiCtx.translate(p.x, p.y);
+                        confettiCtx.rotate((p.rot * Math.PI) / 180);
+                        confettiCtx.fillStyle = p.color;
+                        confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                        confettiCtx.restore();
+                    }
+                    if (alive) {
+                        requestAnimationFrame(step);
+                    } else {
+                        confettiAnimating = false;
+                        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    }
+                };
+                requestAnimationFrame(step);
+            }
+        }
+
+        function generateShareLink(gift) {
+            const payload = {
+                badge: gift.badge,
+                headline: gift.headline,
+                description: gift.description,
+                sessions: Number(gift.sessions) || 4,
+                pricePerSession: Number(gift.pricePerSession) || 120,
+                unlockAt: gift.unlockAt || '2026-12-25T00:00',
+                theme: gift.theme || 'pino'
+            };
+            const baseUrl = window.location.href.split('#')[0];
+            return `${baseUrl}#gift=${encodeGiftData(payload)}`;
+        }
+
+        // ============================================================
+        // 5. RENDERIZADO DE LA TARJETA
+        // ============================================================
+        function renderGift(gift, startClosed = true) {
+            currentGift = { ...DEFAULT_GIFT, ...gift };
+            applyTheme(currentGift.theme || 'pino');
+
+            const sessions = Math.max(1, Number(currentGift.sessions) || 4);
+            const price = Math.max(0, Number(currentGift.pricePerSession) || 120);
+            const total = sessions * price;
+
+            document.getElementById('card-badge').textContent = currentGift.badge || 'Experiencia de Cuidado Capilar';
+            document.getElementById('card-headline').textContent = currentGift.headline || DEFAULT_GIFT.headline;
+            document.getElementById('card-description').textContent = currentGift.description || DEFAULT_GIFT.description;
+            document.getElementById('card-value-breakdown').textContent = `${sessions} ${sessions === 1 ? 'sesión' : 'sesiones'} de $${price} c/u`;
+            document.getElementById('card-value-total').textContent = `$${total} en total`;
+
+            updateLockNote();
+            startCountdownWatcher();
+
+            if (startClosed) closeBox();
+        }
+
+        // ============================================================
+        // 6. LÓGICA DE CANDADO DE TIEMPO (MEDIANOCHE 25 DIC) Y APERTURA
+        // ============================================================
+        const giftBox = document.getElementById('gift-box');
+        const cardWrapper = document.getElementById('gift-card-wrapper');
+        const tapInstruction = document.getElementById('tap-instruction');
+        const giftHeader = document.getElementById('gift-header');
+        const lockOverlay = document.getElementById('lock-overlay');
+
+        function getUnlockTimestamp() {
+            const raw = currentGift.unlockAt || '2026-12-25T00:00';
+            const withSec = raw.length === 16 ? `${raw}:00` : raw;
+            const parsed = new Date(withSec);
+            return isNaN(parsed.getTime()) ? new Date('2026-12-25T00:00:00').getTime() : parsed.getTime();
+        }
+
+        function isCurrentlyLocked() {
+            if (forceUnlockedPreview) return false;
+            return Date.now() < getUnlockTimestamp();
+        }
+
+        function updateLockNote() {
+            const noteEl = document.getElementById('lock-date-note');
+            const dt = new Date(getUnlockTimestamp());
+            if (!isNaN(dt.getTime())) {
+                const isMidnight = dt.getHours() === 0 && dt.getMinutes() === 0;
+                const months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+                const dateStr = `${dt.getDate()} de ${months[dt.getMonth()]}`;
+                if (isMidnight) {
+                    noteEl.textContent = `Disponible a partir de la medianoche · ${dateStr}`;
+                } else {
+                    const hh = String(dt.getHours()).padStart(2, '0');
+                    const mm = String(dt.getMinutes()).padStart(2, '0');
+                    noteEl.textContent = `Disponible el ${dateStr} a las ${hh}:${mm}`;
+                }
+            }
+        }
+
+        function updateCountdownDisplay() {
+            const diff = Math.max(0, getUnlockTimestamp() - Date.now());
+            const totalSeconds = Math.floor(diff / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-hours-label').textContent = hours === 1 ? 'hora' : 'horas';
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-minutes-label').textContent = minutes === 1 ? 'minuto' : 'minutos';
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+            document.getElementById('cd-seconds-label').textContent = seconds === 1 ? 'segundo' : 'segundos';
+
+            // Auto-desbloqueo instantáneo al llegar a 00:00:00
+            if (diff <= 0 && !forceUnlockedPreview) {
+                hideLockOverlay();
+                tapInstruction.textContent = '✦ ¡Ya es medianoche! Toca la caja para abrir ✦';
+            }
+        }
+
+        function startCountdownWatcher() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            updateCountdownDisplay();
+            countdownInterval = setInterval(updateCountdownDisplay, 1000);
+        }
+
+        function showLockOverlay() {
+            updateCountdownDisplay();
+            lockOverlay.classList.remove('hidden');
+            lockOverlay.classList.add('flex');
+        }
+
+        function hideLockOverlay() {
+            lockOverlay.classList.add('hidden');
+            lockOverlay.classList.remove('flex');
+        }
+
+        function handleBoxClick() {
+            if (isBoxOpened) return;
+            if (isCurrentlyLocked()) {
+                giftBox.classList.remove('shake-locked');
+                void giftBox.offsetWidth;
+                giftBox.classList.add('shake-locked');
+                setTimeout(() => showLockOverlay(), 260);
+                return;
+            }
+            openBox();
+        }
+
+        function openBox() {
+            if (isBoxOpened) return;
+            isBoxOpened = true;
+            hideLockOverlay();
+            giftBox.classList.remove('closed', 'shake-locked');
+            giftBox.classList.add('opened');
+            tapInstruction.style.opacity = '0';
+            giftHeader.classList.add('opacity-60', 'scale-95');
+            fireConfetti();
+            setTimeout(() => cardWrapper.classList.add('revealed'), 140);
+        }
+
+        function closeBox() {
+            isBoxOpened = false;
+            cardWrapper.classList.remove('revealed');
+            giftBox.classList.remove('opened');
+            giftBox.classList.add('closed');
+            tapInstruction.style.opacity = '1';
+            tapInstruction.textContent = isCurrentlyLocked()
+                ? '✦ Toca la caja para ver cuánto falta ✦'
+                : '✦ Toca la caja para descubrir tu regalo ✦';
+            giftHeader.classList.remove('opacity-60', 'scale-95');
+        }
+
+        giftBox.addEventListener('click', handleBoxClick);
+        giftBox.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleBoxClick(); }
+        });
+        document.getElementById('btn-reset-box').addEventListener('click', closeBox);
+        document.getElementById('btn-close-lock').addEventListener('click', hideLockOverlay);
+        document.getElementById('lock-backdrop').addEventListener('click', hideLockOverlay);
+
+        // ============================================================
+        // 7. PANEL CREADOR Y LOCALSTORAGE
+        // ============================================================
+        const creatorModal = document.getElementById('creator-modal');
+        const tabNew = document.getElementById('tab-new');
+        const tabList = document.getElementById('tab-list');
+        const listContainer = document.getElementById('list-container');
+        const giftForm = document.getElementById('gift-form');
+
+        function openCreatorModal(defaultTab = 'new') {
+            creatorModal.classList.remove('hidden');
+            switchTab(defaultTab);
+        }
+
+        function closeCreatorModal() {
+            creatorModal.classList.add('hidden');
+        }
+
+        function switchTab(tab) {
+            if (tab === 'list') {
+                tabList.classList.add('border-amber-300', 'text-amber-200', 'font-semibold');
+                tabList.classList.remove('border-transparent', 'text-white/55', 'font-medium');
+                tabNew.classList.remove('border-amber-300', 'text-amber-200', 'font-semibold');
+                tabNew.classList.add('border-transparent', 'text-white/55', 'font-medium');
+                giftForm.classList.add('hidden');
+                listContainer.classList.remove('hidden');
+                renderSavedList();
+            } else {
+                tabNew.classList.add('border-amber-300', 'text-amber-200', 'font-semibold');
+                tabNew.classList.remove('border-transparent', 'text-white/55', 'font-medium');
+                tabList.classList.remove('border-amber-300', 'text-amber-200', 'font-semibold');
+                tabList.classList.add('border-transparent', 'text-white/55', 'font-medium');
+                giftForm.classList.remove('hidden');
+                listContainer.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('btn-open-creator').addEventListener('click', () => {
+            populateFormFromGift(currentGift);
+            openCreatorModal('new');
+        });
+        document.getElementById('btn-close-creator').addEventListener('click', closeCreatorModal);
+        document.getElementById('creator-backdrop').addEventListener('click', closeCreatorModal);
+        tabNew.addEventListener('click', () => switchTab('new'));
+        tabList.addEventListener('click', () => switchTab('list'));
+
+        function updateComputedTotal() {
+            const s = Math.max(1, Number(document.getElementById('input-sessions').value) || 0);
+            const p = Math.max(0, Number(document.getElementById('input-price').value) || 0);
+            document.getElementById('computed-total-preview').textContent = `$${s * p}`;
+        }
+        document.getElementById('input-sessions').addEventListener('input', updateComputedTotal);
+        document.getElementById('input-price').addEventListener('input', updateComputedTotal);
+
+        function renderThemeSelector() {
+            const container = document.getElementById('theme-selector');
+            container.innerHTML = '';
+            Object.values(THEMES).forEach(t => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = t.name;
+                btn.className = `h-10 rounded-xl border-2 transition-all cursor-pointer ${selectedTheme === t.id ? 'border-amber-200 scale-105 shadow-lg' : 'border-white/15 opacity-80 hover:opacity-100'}`;
+                btn.style.background = t.swatch;
+                btn.addEventListener('click', () => {
+                    selectedTheme = t.id;
+                    document.getElementById('selected-theme-name').textContent = t.name;
+                    renderThemeSelector();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function populateFormFromGift(gift) {
+            document.getElementById('edit-id').value = gift.id === 'default_navidad' ? '' : (gift.id || '');
+            document.getElementById('input-unlock').value = gift.unlockAt || '2026-12-25T00:00';
+            document.getElementById('input-badge').value = gift.badge || DEFAULT_GIFT.badge;
+            document.getElementById('input-headline').value = gift.headline || DEFAULT_GIFT.headline;
+            document.getElementById('input-description').value = gift.description || DEFAULT_GIFT.description;
+            document.getElementById('input-sessions').value = gift.sessions || 4;
+            document.getElementById('input-price').value = gift.pricePerSession || 120;
+            selectedTheme = gift.theme || 'pino';
+            document.getElementById('selected-theme-name').textContent = (THEMES[selectedTheme] || THEMES.pino).name;
+            updateComputedTotal();
+            renderThemeSelector();
+        }
+
+        function getFormData() {
+            return {
+                id: document.getElementById('edit-id').value || ('gc_' + Date.now()),
+                unlockAt: document.getElementById('input-unlock').value || '2026-12-25T00:00',
+                badge: document.getElementById('input-badge').value.trim(),
+                headline: document.getElementById('input-headline').value.trim(),
+                description: document.getElementById('input-description').value.trim(),
+                sessions: Math.max(1, Number(document.getElementById('input-sessions').value) || 4),
+                pricePerSession: Math.max(0, Number(document.getElementById('input-price').value) || 120),
+                theme: selectedTheme
+            };
+        }
+
+        document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+            populateFormFromGift(DEFAULT_GIFT);
+            document.getElementById('generated-link-box').classList.add('hidden');
+            showToast('Valores navideños restaurados', '✦');
+        });
+
+        document.getElementById('btn-test-locked').addEventListener('click', () => {
+            forceUnlockedPreview = false;
+            renderGift(getFormData(), true);
+            closeCreatorModal();
+            showLockOverlay();
+        });
+        document.getElementById('btn-test-unlocked').addEventListener('click', () => {
+            forceUnlockedPreview = true;
+            renderGift(getFormData(), true);
+            closeCreatorModal();
+            setTimeout(openBox, 260);
+        });
+
+        giftForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            forceUnlockedPreview = false;
+            const data = getFormData();
+            const list = getSavedGifts();
+            const idx = list.findIndex(item => item.id === data.id);
+            if (idx >= 0) {
+                list[idx] = data;
+                showToast('Regalo actualizado', '✦');
+            } else {
+                list.unshift(data);
+                showToast('¡Regalo guardado y link generado!', '🎄');
+            }
+            saveGiftsList(list);
+            document.getElementById('generated-link-input').value = generateShareLink(data);
+            document.getElementById('generated-link-box').classList.remove('hidden');
+            renderGift(data, true);
+        });
+
+        document.getElementById('btn-copy-generated').addEventListener('click', () => {
+            copyToClipboard(document.getElementById('generated-link-input').value, () => showToast('Link copiado para compartir', '🔗'));
+        });
+
+        function renderSavedList() {
+            const list = getSavedGifts();
+            const container = document.getElementById('saved-cards-list');
+            const emptyMsg = document.getElementById('empty-list-msg');
+            container.innerHTML = '';
+            if (list.length === 0) { emptyMsg.classList.remove('hidden'); return; }
+            emptyMsg.classList.add('hidden');
+
+            list.forEach(item => {
+                const t = THEMES[item.theme] || THEMES.pino;
+                const total = (Number(item.sessions) || 4) * (Number(item.pricePerSession) || 120);
+                const el = document.createElement('div');
+                el.className = 'bg-white/5 border border-white/10 rounded-xl p-3.5 hover:border-amber-200/30 transition-colors';
+                el.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30" style="background: ${t.swatch}"></span>
+                            <div class="min-w-0">
+                                <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(item.badge || 'Regalo Navideño')}</h4>
+                                <p class="text-xs text-white/60 truncate">${item.sessions} sesiones • $${total} en total</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-white/40 shrink-0">${escapeHtml(t.name)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button data-action="view" class="flex-1 bg-white/10 hover:bg-white/20 text-white text-xs py-1.5 px-2.5 rounded-lg cursor-pointer">👁️ Ver</button>
+                        <button data-action="copy" class="flex-1 bg-amber-300/20 hover:bg-amber-300/30 text-amber-200 border border-amber-300/30 text-xs font-semibold py-1.5 px-2.5 rounded-lg cursor-pointer">🔗 Copiar Link</button>
+                        <button data-action="edit" class="bg-white/5 hover:bg-white/15 text-white/80 text-xs py-1.5 px-2.5 rounded-lg cursor-pointer">✏️</button>
+                        <button data-action="delete" class="bg-red-500/10 hover:bg-red-500/25 text-red-300 text-xs py-1.5 px-2.5 rounded-lg cursor-pointer">🗑️</button>
+                    </div>
+                `;
+                el.querySelector('[data-action="view"]').addEventListener('click', () => {
+                    forceUnlockedPreview = false;
+                    renderGift(item, true);
+                    closeCreatorModal();
+                });
+                el.querySelector('[data-action="copy"]').addEventListener('click', () => copyToClipboard(generateShareLink(item), () => showToast('Link copiado para compartir', '🔗')));
+                el.querySelector('[data-action="edit"]').addEventListener('click', () => {
+                    populateFormFromGift(item);
+                    document.getElementById('btn-save-link').textContent = 'Actualizar Regalo';
+                    document.getElementById('generated-link-box').classList.add('hidden');
+                    switchTab('new');
+                });
+                el.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                    saveGiftsList(getSavedGifts().filter(g => g.id !== item.id));
+                    renderSavedList();
+                    showToast('Regalo eliminado', '🗑️');
+                });
+                container.appendChild(el);
+            });
+        }
+
+        // ============================================================
+        // 8. INICIALIZACIÓN Y LECTURA DE URL (#gift=...)
+        // ============================================================
+        function loadFromHash() {
+            const hash = window.location.hash;
+            const creatorBtn = document.getElementById('btn-open-creator');
+
+            forceUnlockedPreview = false;
+
+            if (hash && hash.startsWith('#gift=')) {
+                const decoded = decodeGiftData(hash.slice(6));
+                if (decoded && (decoded.headline || decoded.description)) {
+                    renderGift(decoded, true);
+                    // Ocultar por completo el botón y panel creador para quien recibe el regalo
+                    creatorBtn.classList.add('hidden');
+                    closeCreatorModal();
+                    return;
+                }
+            }
+            creatorBtn.classList.remove('hidden');
+            renderGift(DEFAULT_GIFT, true);
+        }
+
+        window.addEventListener('hashchange', loadFromHash);
+        window.onload = function () {
+            initSnow();
+            animateSnow();
+            populateFormFromGift(DEFAULT_GIFT);
+            document.getElementById('saved-count-badge').textContent = getSavedGifts().length;
+            loadFromHash();
+        };
+    </script>
+</body>
+</html>
